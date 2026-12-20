@@ -6,6 +6,8 @@
 
 ## 다운로드
 
+**[안드로이드 체험판 다운로드](https://github.com/Yum-T/BlueFish-Demo/releases/latest/download/BlueFish.apk)**
+
 GitHub의 **Releases**에서 최신 버전을 열고 **BlueFish.apk**를 선택하세요. 소스 코드 압축 파일은 설치에 필요하지 않아요.
 
 - 처음 플레이한다면 설치 후 **새 게임**에서 빈 수첩을 골라 주세요. 주인공 이름에는 별명을 써도 좋아요.
