@@ -45,6 +45,9 @@ progress{margin:13px auto;height:18px;accent-color:#28c6b2;overflow:hidden;borde
 progress::-webkit-progress-bar{background:#12405c}
 progress::-webkit-progress-value{background:linear-gradient(#82f9d5,#12b2ae);border-radius:10px}
 input,textarea{user-select:text;-webkit-user-select:text;font:16px Harbor,sans-serif}
+#angler{position:absolute;display:block;appearance:none;-webkit-appearance:none;outline:0;border:0;background:transparent;padding:0 1.25em 0 .4em;border-radius:10px;touch-action:manipulation;color:#103955;text-align:center;caret-color:#117574}
+#angler::placeholder{color:#aa906f;opacity:1}
+#angler:focus{box-shadow:inset 0 0 0 2px #117574}
 @media(max-height:340px){#gate .logo{width:46vh}#gate .paper{gap:6px;padding:20px 8px 12px}}
 @media(max-aspect-ratio:3/2){#gate>div{width:44%}#gate{background-position:60% center}}
 @media(max-height:540px){#rotate .paper{padding:9px 8px 10px}#turn{width:65px;margin-top:-35px}#rotate .logo{width:32vh}}
@@ -53,6 +56,7 @@ input,textarea{user-select:text;-webkit-user-select:text;font:16px Harbor,sans-s
 </head>
 <body>
 <main><canvas id="canvas" tabindex="0" aria-label="블루피쉬"></canvas>
+<input hidden id="angler" type="text" aria-label="낚시꾼 이름" placeholder="마루" enterkeyhint="done" autocorrect="off" autocomplete="off" autocapitalize="off" spellcheck="false">
 <section id="gate"><div>
 <img class="logo" src="logo.png" alt="블루피쉬">
 <div class="paper"><span>물빛항 체험판 15</span>
@@ -82,9 +86,38 @@ input,textarea{user-select:text;-webkit-user-select:text;font:16px Harbor,sans-s
 <script src="index.js"></script>
 <script>
 'use strict';
-const cfg={"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":148315984,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const cfg={"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":148317680,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const el=id=>document.getElementById(id);
 const canvas=el('canvas'),gate=el('gate'),msg=el('msg'),play=el('play'),bar=document.querySelector('progress');
+// A real input at the painted name box keeps keyboard focus within the
+// original tap, including on iOS. Send only committed IME text to Godot.
+const input=el('angler');
+let nameBox=null,notifyName=null;
+function positionName(){
+ if(!nameBox)return;
+ const [x,y,w,h]=nameBox;
+ const cw=canvas.clientWidth,ch=canvas.clientHeight;
+ Object.assign(input.style,{left:(canvas.offsetLeft+x*cw)+'px',top:(canvas.offsetTop+y*ch)+'px',
+  width:w*cw+'px',height:h*ch+'px',fontSize:Math.max(16,h*ch*.47)+'px'});
+}
+function commitName(){if(notifyName&&nameBox)notifyName(input.value.normalize('NFC'))}
+input.addEventListener('input',e=>{if(!e.isComposing)commitName()});
+input.addEventListener('compositionend',commitName);
+input.addEventListener('blur',commitName);
+input.addEventListener('keydown',e=>{
+ e.stopPropagation();
+ if(!e.isComposing&&e.key==='Enter'){e.preventDefault();input.blur();canvas.focus()}
+});
+window.blueFishName={
+ connectField(cb){notifyName=cb},
+ place(x,y,w,h,text){
+  if(!nameBox)input.value=text;
+  nameBox=[x,y,w,h];positionName();input.hidden=false;
+ },
+ resetField(text){input.value=text;input.blur()},
+ hideField(){nameBox=null;input.hidden=true;input.value=''},
+ disconnectField(){notifyName=null;this.hideField()}
+};
 function fit(){
  const container=canvas.parentElement;
  container.style.width='calc('+innerWidth+'px - env(safe-area-inset-left) - env(safe-area-inset-right))';
@@ -103,6 +136,7 @@ function fit(){
  const x=Math.round(w*scale),y=Math.round(h*scale);
  if(canvas.width!==x)canvas.width=x;
  if(canvas.height!==y)canvas.height=y;
+ positionName();
 }
 new ResizeObserver(fit).observe(canvas.parentElement);
 window.addEventListener('resize',fit);
@@ -119,7 +153,7 @@ async function launch(){
  try{
   if(typeof Engine==='undefined'||Engine.getMissingFeatures({threads:false}).length)throw Error('WebGL 2 지원 브라우저에서 열어 주세요');
   const engine=new Engine({...cfg,canvas,canvasResizePolicy:0,experimentalVK:true,onExit:()=>again('다음에 또 만나요!')});
-  const meta=await (await fetch('pack.json?v=15b')).json();
+  const meta=await (await fetch('pack.json?v=15d')).json();
   const bytes=new Uint8Array(meta.size);
   let done=0,part=0;
   async function download(){
@@ -127,7 +161,7 @@ async function launch(){
     const i=part++,file=meta.parts[i];
     for(let attempt=0;;attempt++){
      try{
-      const res=await fetch(file.name+'?v=15b');
+      const res=await fetch(file.name+'?v=15d');
       if(!res.ok)throw Error(file.name);
       const buf=await res.arrayBuffer();
       if(buf.byteLength!==file.size)throw Error('size');
