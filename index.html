@@ -18,7 +18,8 @@ h1{font-size:clamp(28px,8vh,54px);margin:5px 0;letter-spacing:-.05em;text-shadow
 b{color:#aaf3e5;font-size:14px}p{margin:10px 0 16px;line-height:1.5;font-weight:600;font-size:15px}
 progress{accent-color:#ffc664;width:min(340px,70vw);height:16px}button{background:#ffda82;color:#14354a;box-shadow:0 4px #a1582d;border:0;padding:13px 30px;border-radius:16px;font:700 18px system-ui;touch-action:manipulation}
 [hidden],#rotate{display:none}input,textarea{user-select:text;-webkit-user-select:text;font-size:16px}
-@media(orientation:portrait){#rotate{display:grid;z-index:2}}
+#rotate{z-index:2;align-content:start;padding-top:min(25vh,110px)}
+@media(orientation:portrait){#rotate{display:grid}}
 </style>
 </head>
 <body>
@@ -34,8 +35,17 @@ const cfg={"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossO
 const el=id=>document.getElementById(id);
 const canvas=el('canvas'),gate=el('gate'),msg=el('msg'),play=el('play'),bar=document.querySelector('progress');
 function fit(){
+ const container=canvas.parentElement;
+ container.style.width='calc('+innerWidth+'px - env(safe-area-inset-left) - env(safe-area-inset-right))';
+ container.style.height='calc('+innerHeight+'px - env(safe-area-inset-top) - env(safe-area-inset-bottom))';
  const box=canvas.parentElement.getBoundingClientRect();
- if(box.width<box.height || !box.height)return;
+ const portrait=innerWidth<innerHeight;
+ const rotate=el('rotate');
+ rotate.style.display=portrait?'grid':'none';
+ if(portrait){
+  return;
+ }
+ if(!box.height)return;
  const w=Math.min(box.width,box.height*2.4),h=Math.min(box.height,w*0.75);
  const scale=Math.min(devicePixelRatio,720/h,1560/w);
  canvas.style.width=w+'px';canvas.style.height=h+'px';
@@ -43,7 +53,11 @@ function fit(){
  if(canvas.width!==x)canvas.width=x;
  if(canvas.height!==y)canvas.height=y;
 }
-new ResizeObserver(fit).observe(canvas.parentElement);fit();
+new ResizeObserver(fit).observe(canvas.parentElement);
+window.addEventListener('resize',fit);
+window.visualViewport?.addEventListener('resize',fit);
+window.addEventListener('orientationchange',()=>setTimeout(fit,250));
+fit();
 canvas.oncontextmenu=e=>e.preventDefault();
 function again(message){
  gate.hidden=false;bar.hidden=true;msg.textContent=message;
