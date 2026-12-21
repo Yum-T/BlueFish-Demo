@@ -2,7 +2,7 @@
 
 할아버지의 낚시수첩을 들고 도착한 물빛항. 조개 해안가에서 첫 물고기를 낚고 마을 사람들과 이야기해 보세요.
 
-**[안드로이드 앱 받기](https://github.com/Yum-T/BlueFish-Demo/releases/latest/download/BlueFish.apk)**　·　**[아이폰에서 웹으로 시작하기](https://yum-t.github.io/BlueFish-Demo/)**
+**[안드로이드 앱 받기](https://github.com/Yum-T/BlueFish-Demo/releases/latest/download/BlueFish.apk)**　·　**[아이폰에서 웹으로 시작하기](https://yum-t.github.io/BlueFish-Demo/?v=15)**
 
 처음 15분만 가볍게 낚시해 주세요. 두 버전 모두 가로 화면으로 진행하며 결제나 게임 가입이 없어요.
 
@@ -16,11 +16,11 @@
 
 ## 아이폰
 
-1. [아이폰 웹 체험판](https://yum-t.github.io/BlueFish-Demo/) 주소를 복사해 Safari 일반 탭에서 열어요. 첫 다운로드는 약 180MB라 Wi-Fi를 추천해요.
+1. [아이폰 웹 체험판](https://yum-t.github.io/BlueFish-Demo/?v=15) 주소를 복사해 Safari 일반 탭에서 열어요. 첫 다운로드는 약 180MB라 Wi-Fi를 추천해요.
 2. 화면 회전 잠금을 풀고 가로로 돌린 뒤 ‘바다로 출발’을 눌러요. 준비가 끝날 때까지 이 탭을 열어 두세요.
 3. 새 게임을 눌러 시작해요. 이름 입력이 어려우면 ‘기본 이름’을 쓰셔도 돼요. 다시 할 때는 같은 기기의 같은 Safari 탭이나 같은 주소로 열어 주세요.
 
-설치와 TestFlight 가입은 필요 없어요. 비공개 탭, 사이트 데이터 삭제, 브라우저 변경 시 기록이 사라질 수 있어요. 아이폰 웹에서 소리나 화면이 끊길 때는 그 순간을 알려 주세요.
+설치와 TestFlight 가입은 필요 없어요. 마을에 도착하자마자 새로고침하지 말고 첫 대화가 나온 뒤 잠시 기다려 주세요. 비공개 탭, 사이트 데이터 삭제, 브라우저 변경 시 기록이 사라질 수 있어요. 아이폰 웹에서 소리나 화면이 끊길 때는 그 순간을 알려 주세요.
 
 ## 플레이한 뒤
 
