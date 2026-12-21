@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#092d44">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>블루피쉬 · 물빛항 체험판 15</title>
+<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+
+<style>
+*{box-sizing:border-box}body,html{margin:0;width:100%;height:100%;overflow:hidden;background:#092d44;color:#fff9dd;font-family:system-ui,sans-serif;touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+main{position:fixed;inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);display:grid;place-items:center}
+canvas{position:absolute;display:block;outline:none;touch-action:none}
+section{z-index:1;position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;padding:16px;background:radial-gradient(ellipse at 50% 130%,#28a9a0,#13506b 60%,#092d44)}
+h1{font-size:clamp(28px,8vh,54px);margin:5px 0;letter-spacing:-.05em;text-shadow:0 4px #06334a}
+b{color:#aaf3e5;font-size:14px}p{margin:10px 0 16px;line-height:1.5;font-weight:600;font-size:15px}
+progress{accent-color:#ffc664;width:min(340px,70vw);height:16px}button{background:#ffda82;color:#14354a;box-shadow:0 4px #a1582d;border:0;padding:13px 30px;border-radius:16px;font:700 18px system-ui;touch-action:manipulation}
+[hidden],#rotate{display:none}input,textarea{user-select:text;-webkit-user-select:text;font-size:16px}
+@media(orientation:portrait){#rotate{display:grid;z-index:2}}
+</style>
+</head>
+<body>
+<main><canvas id="canvas" tabindex="0" aria-label="블루피쉬"></canvas>
+<section id="gate"><b>물빛항 체험판 15</b><h1>블루피쉬</h1>
+<p id="msg">처음에는 Wi-Fi를 추천해요<br>저장 기록은 이 브라우저에 남아요</p>
+<progress hidden max="100" value="0"></progress><button id="play">바다로 출발</button></section>
+<section id="rotate"><h1>블루피쉬</h1><p>화면 잠금을 풀고 가로로 돌려 주세요</p></section></main>
+<script src="index.js"></script>
+<script>
+'use strict';
+const cfg={"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":146620288,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const el=id=>document.getElementById(id);
+const canvas=el('canvas'),gate=el('gate'),msg=el('msg'),play=el('play'),bar=document.querySelector('progress');
+function fit(){
+ const box=canvas.parentElement.getBoundingClientRect();
+ if(box.width<box.height || !box.height)return;
+ const w=Math.min(box.width,box.height*2.4),h=Math.min(box.height,w*0.75);
+ const scale=Math.min(devicePixelRatio,720/h,1560/w);
+ canvas.style.width=w+'px';canvas.style.height=h+'px';
+ const x=Math.round(w*scale),y=Math.round(h*scale);
+ if(canvas.width!==x)canvas.width=x;
+ if(canvas.height!==y)canvas.height=y;
+}
+new ResizeObserver(fit).observe(canvas.parentElement);fit();
+canvas.oncontextmenu=e=>e.preventDefault();
+function again(message){
+ gate.hidden=false;bar.hidden=true;msg.textContent=message;
+ play.hidden=false;play.textContent='다시 열기';play.onclick=()=>location.reload();
+}
+async function launch(){
+ play.hidden=true;bar.hidden=false;fit();
+ try{
+  if(typeof Engine==='undefined'||Engine.getMissingFeatures({threads:false}).length)throw Error('WebGL 2 지원 브라우저에서 열어 주세요');
+  const engine=new Engine({...cfg,canvas,canvasResizePolicy:0,experimentalVK:true,onExit:()=>again('다음에 또 만나요!')});
+  const meta=await (await fetch('pack.json')).json();
+  const bytes=new Uint8Array(meta.size);
+  let done=0,part=0;
+  async function download(){
+   while(part<meta.parts.length){
+    const i=part++,file=meta.parts[i];
+    for(let attempt=0;;attempt++){
+     try{
+      const res=await fetch(file.name);
+      if(!res.ok)throw Error(file.name);
+      const buf=await res.arrayBuffer();
+      if(buf.byteLength!==file.size)throw Error('size');
+      bytes.set(new Uint8Array(buf),i*meta.chunk);break;
+     }catch(e){if(attempt>=2)throw e}
+    }
+    done+=file.size;bar.value=done/meta.size*100;
+    msg.textContent='물빛항을 준비하고 있어요  '+Math.floor(bar.value)+'%';
+   }
+  }
+  msg.textContent='바다를 불러오고 있어요';
+  await Promise.all([engine.init(cfg.executable),download(),download(),download()]);
+  msg.textContent='낚싯줄을 매는 중이에요';
+  await engine.preloadFile(bytes.buffer,'index.pck');
+  await engine.start({args:['--main-pack','index.pck']});
+  fit();gate.hidden=true;canvas.focus();
+ }catch(e){console.error(e);again(String(e.message).startsWith('WebGL')?e.message:'불러오지 못했어요. 인터넷 연결을 확인해 주세요.')}
+}
+play.onclick=launch;
+</script>
+</body>
+</html>
+
