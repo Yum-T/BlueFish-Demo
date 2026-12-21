@@ -86,7 +86,7 @@ input,textarea{user-select:text;-webkit-user-select:text;font:16px Harbor,sans-s
 <script src="index.js"></script>
 <script>
 'use strict';
-const cfg={"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":148317680,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const cfg={"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":148674912,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const el=id=>document.getElementById(id);
 const canvas=el('canvas'),gate=el('gate'),msg=el('msg'),play=el('play'),bar=document.querySelector('progress');
 // A real input at the painted name box keeps keyboard focus within the
@@ -153,7 +153,8 @@ async function launch(){
  try{
   if(typeof Engine==='undefined'||Engine.getMissingFeatures({threads:false}).length)throw Error('WebGL 2 지원 브라우저에서 열어 주세요');
   const engine=new Engine({...cfg,canvas,canvasResizePolicy:0,experimentalVK:true,onExit:()=>again('다음에 또 만나요!')});
-  const meta=await (await fetch('pack.json?v=15d')).json();
+  const version='15h';
+  const meta=await (await fetch('pack.json?v='+version)).json();
   const bytes=new Uint8Array(meta.size);
   let done=0,part=0;
   async function download(){
@@ -161,7 +162,7 @@ async function launch(){
     const i=part++,file=meta.parts[i];
     for(let attempt=0;;attempt++){
      try{
-      const res=await fetch(file.name+'?v=15d');
+      const res=await fetch(file.name+'?v='+version);
       if(!res.ok)throw Error(file.name);
       const buf=await res.arrayBuffer();
       if(buf.byteLength!==file.size)throw Error('size');
